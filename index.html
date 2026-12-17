@@ -199,7 +199,9 @@ $("copyLyricsBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lyr
 async function startCamera(){
  try{
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:960}},audio:{echoCancellation:true,noiseSuppression:true}});
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:960}},audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e1){try{camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}
+  catch(e2){camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});setStatus("マイクが使えないため映像のみで起動しました。","warn")}}
   $("cam").srcObject=camStream;$("cameraBtn").textContent="カメラをオフにする";$("cameraBtn").classList.add("hidden");$("switchBtn").disabled=false;setStatus("カメラが起動しました。","ok");return true;
  }catch(e){
   if(e.name==="NotAllowedError"||e.name==="SecurityError")setStatus("カメラ・マイクの許可がありません。ブラウザの設定で許可して、もう一度押してください。再読み込みしなくても大丈夫です。","warn");
