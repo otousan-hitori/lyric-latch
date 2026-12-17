@@ -1,0 +1,4 @@
+window.LYRIC_LATCH_CONFIG = {
+  supabaseUrl: "https://bfucwonrfbcvryygmsgk.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmdWN3b25yZmJjdnJ5eWdtc2drIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjE1NTMsImV4cCI6MjExMTM5NzU1M30.elRBncwsRoLNg-A71634hlw5j7pgMikMj53gOf55LTw"
+};
