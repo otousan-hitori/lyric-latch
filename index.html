@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>リリックラッチ</title>
-<meta name="description" content="アプリが選んだトラックに、4小節のオリジナル歌詞を歌ってつなげる。">
+<meta name="description" content="アプリが選んだトラックに、8小節のオリジナル歌詞を歌ってつなげる。">
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Spray+Paint&family=Yuji+Boku&family=Kaisei+Decol:wght@700&display=swap");
 :root{--red:#d8232a;--ink:#111;--paper:#f7f4ec;--muted:#5c574d;--line:#111;--thin:#c9c2b2}
@@ -74,7 +74,7 @@ a{color:var(--red)}
 <div class="issue"><span>Vol. 1</span><span>Four Bars, One Song</span><span>2026</span></div>
 <h1>リリックラッチ</h1>
 <div class="en">LYRIC LATCH</div>
-<div class="coverlines"><span><b>4小節</b>だけ歌う</span><span>トラックは<b>アプリが選ぶ</b></span><span>みんなの声が<b>一曲になる</b></span></div>
+<div class="coverlines"><span><b>8小節</b>だけ歌う</span><span>トラックは<b>アプリが選ぶ</b></span><span>みんなの声が<b>一曲になる</b></span></div>
 <span class="theme">今号のテーマ　コンヴィヴィアリティ（自立共生）</span>
 </header>
 
@@ -90,7 +90,7 @@ a{color:var(--red)}
 </section>
 
 <section>
-<p class="kicker">The Words</p><h2><span class="no">2.</span> 四行の歌詞</h2>
+<p class="kicker">The Words</p><h2><span class="no">2.</span> 八小節の歌詞</h2>
 <label for="nickname">ニックネーム</label>
 <input id="nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="例：ダイダイ">
 <div id="lyricFields"></div>
@@ -105,10 +105,10 @@ a{color:var(--red)}
 <button id="cameraBtn" class="bigCam">カメラをオンにする</button>
 <div id="overlay" class="lyricsOverlay"></div>
 </div>
-<p class="caption"><b>撮影中。</b>歌詞は最後まで画面に残ります。カウントインのあと、4小節だけ録ります。</p><div class="progress"><div id="recordBar" class="bar"></div></div>
+<p class="caption"><b>撮影中。</b>歌詞は最後まで画面に残ります。カウントインのあと、8小節だけ録ります。</p><div class="progress"><div id="recordBar" class="bar"></div></div>
 <div class="row">
 <button id="switchBtn" class="secondary" disabled>カメラ切替</button>
-<button id="recordBtn" class="red">4小節を録る</button><button id="stopBtn" class="secondary" disabled>撮影を止める</button>
+<button id="recordBtn" class="red">8小節を録る</button><button id="stopBtn" class="secondary" disabled>撮影を止める</button>
 </div>
 
 <div id="previewWrap" class="hidden">
@@ -152,19 +152,20 @@ let track=tracks[Math.floor(Math.random()*tracks.length)];
 let audioCtx=null,master=null,recordDest=null,playing=false,playTimer=null,nextStep=0,nextTime=0,playEndsAt=0;
 let camStream=null,facing="user",recordedBlob=null,recordedUrl="",takes=[],chainIndex=0,recording=false,stopRequested=false;
 const fields=[];
-for(let i=0;i<4;i++){
- const label=document.createElement("label");label.textContent=(i+1)+"行目";
- const count=document.createElement("span");count.className="count";count.textContent="0/160";label.appendChild(count);
- const ta=document.createElement("textarea");ta.maxLength=160;ta.placeholder="歌詞を書く";ta.dataset.count="";
- ta.addEventListener("input",()=>{count.textContent=ta.value.length+"/160";saveDraft();renderOverlay();});
+{
+ const label=document.createElement("label");label.textContent="8小節ぶんの歌詞";
+ const count=document.createElement("span");count.className="count";count.textContent="0/640";label.appendChild(count);
+ const ta=document.createElement("textarea");ta.maxLength=640;ta.rows=8;ta.placeholder="8小節ぶんをまとめて書く（改行しても大丈夫です）";
+ ta.addEventListener("input",()=>{count.textContent=ta.value.length+"/640";saveDraft();renderOverlay();});
  $("lyricFields").append(label,ta);fields.push(ta);
 }
-function lyrics(){return fields.map(f=>f.value.trim())}
+function lyricText(){return fields[0].value.trim()}
+function lyrics(){const t=lyricText();const parts=[];let rest=t;while(rest.length>160&&parts.length<3){let cut=rest.lastIndexOf("\n",160);if(cut<40)cut=160;parts.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim()}parts.push(rest);while(parts.length<4)parts.push("（続き）");return parts.slice(0,4)}
 function saveDraft(){try{localStorage.setItem("lyric-latch-draft",JSON.stringify({nickname:$("nickname").value,lyrics:fields.map(f=>f.value),trackId:track.id}))}catch(e){}}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem("lyric-latch-draft")||"null");if(!d)return;$("nickname").value=d.nickname||"";(d.lyrics||[]).forEach((v,i)=>{if(fields[i]){fields[i].value=v;fields[i].dispatchEvent(new Event("input"))}});const t=tracks.find(x=>x.id===d.trackId);if(t)track=t;}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem("lyric-latch-draft")||"null");if(!d)return;$("nickname").value=d.nickname||"";fields[0].value=(d.lyrics||[]).filter(v=>v&&v!=="（続き）").join("\n");fields[0].dispatchEvent(new Event("input"));const t=tracks.find(x=>x.id===d.trackId);if(t)track=t;}catch(e){}}
 $("nickname").addEventListener("input",saveDraft);
-function renderTrack(){$("trackName").textContent=track.genre+"「"+track.name+"」";$("trackMeta").textContent="BPM "+track.bpm+" / "+track.key+" / 4小節";saveDraft()}
-function renderOverlay(active=-1){$("overlay").innerHTML=lyrics().map((v,i)=>"<div class='"+(i===active?"active":"")+"'>"+escapeHtml(v||"")+"</div>").join("")}
+function renderTrack(){$("trackName").textContent=track.genre+"「"+track.name+"」";$("trackMeta").textContent="BPM "+track.bpm+" / "+track.key+" / 8小節";saveDraft()}
+function renderOverlay(active=-1){const lines=lyricText().split("\n");$("overlay").innerHTML=lines.map((v,i)=>"<div class='"+(active>=0&&i===Math.floor(active/8*lines.length)?"active":"")+"'>"+escapeHtml(v)+"</div>").join("")}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function setStatus(msg,cls=""){$("status").textContent=msg;$("status").className="status "+cls}
 function ensureAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=.8;const comp=audioCtx.createDynamicsCompressor();master.connect(comp);comp.connect(audioCtx.destination);recordDest=audioCtx.createMediaStreamDestination();master.connect(recordDest);}if(audioCtx.state==="suspended")audioCtx.resume();}
@@ -191,11 +192,11 @@ function startTrack(bars=4,delay=.08){
 function stopTrack(){playing=false;if(playTimer)clearInterval(playTimer);playTimer=null;$("listenBtn").textContent="トラックを聴く"}
 $("listenBtn").onclick=()=>playing?stopTrack():startTrack(4);
 $("redrawBtn").onclick=()=>{let n;do{n=tracks[Math.floor(Math.random()*tracks.length)]}while(n===track);track=n;renderTrack();if(playing)startTrack(4)};
-$("saveLyricsBtn").onclick=()=>{const text=lyrics().join("\n");if(!text.trim()){setStatus("歌詞を書いてください。","warn");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download="リリックラッチ歌詞.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);setStatus("歌詞を保存しました。","ok")};
+$("saveLyricsBtn").onclick=()=>{const text=lyricText();if(!text.trim()){setStatus("歌詞を書いてください。","warn");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download="リリックラッチ歌詞.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);setStatus("歌詞を保存しました。","ok")};
 $("loadLyricsBtn").onclick=()=>$("loadLyricsFile").click();
-$("loadLyricsFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).replace(/\r\n/g,"\n").split("\n").filter(l=>!/^\s*(名前|ニックネーム|メインテーマ|テーマ|トラック|切り口)\s*[:：]/.test(l));fields.forEach((ta,i)=>{ta.value=(lines[i]||"").slice(0,160);ta.dispatchEvent(new Event("input"))});saveDraft();renderOverlay();setStatus("歌詞を読み込みました。","ok");e.target.value=""};
+$("loadLyricsFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).replace(/\r\n/g,"\n").split("\n").filter(l=>!/^\s*(名前|ニックネーム|メインテーマ|テーマ|トラック|切り口)\s*[:：]/.test(l));fields[0].value=lines.join("\n").slice(0,640);fields[0].dispatchEvent(new Event("input"));saveDraft();renderOverlay();setStatus("歌詞を読み込みました。","ok");e.target.value=""};
 $("clearDraftBtn").onclick=()=>{fields.forEach(f=>{f.value="";f.dispatchEvent(new Event("input"))});localStorage.removeItem("lyric-latch-draft");saveDraft();setStatus("下書きを消しました。")};
-$("copyLyricsBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lyrics().join("\n"));setStatus("歌詞をコピーしました。","ok")}catch(e){setStatus("コピーできませんでした。","warn")}};
+$("copyLyricsBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lyricText());setStatus("歌詞をコピーしました。","ok")}catch(e){setStatus("コピーできませんでした。","warn")}};
 async function startCamera(){
  try{
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
@@ -215,7 +216,7 @@ $("switchBtn").onclick=async()=>{facing=facing==="user"?"environment":"user";awa
 function pickMime(){const list=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"];return list.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||""}
 $("recordBtn").onclick=async()=>{
  if(recording)return;
- if(lyrics().some(v=>!v)){setStatus("歌詞4行を書いてください。","warn");return}
+ if(!lyricText()){setStatus("歌詞を書いてください。","warn");return}
  if(!camStream&&!(await startCamera()))return;
  ensureAudio();recording=true;stopRequested=false;$("recordBtn").disabled=true;$("stopBtn").disabled=false;$("previewWrap").classList.add("hidden");recordedBlob=null;
  const beat=60/track.bpm;
@@ -227,10 +228,10 @@ $("recordBtn").onclick=async()=>{
  const mime=pickMime();const rec=new MediaRecorder(mixed,mime?{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:undefined);
  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  const done=new Promise(r=>rec.onstop=r);
- rec.start(250);startTrack(4,0);setStatus("録っています。");
- const started=performance.now(),duration=beat*16*1000;
- const tick=setInterval(()=>{const p=Math.min(1,(performance.now()-started)/duration);$("recordBar").style.width=(p*100)+"%";renderOverlay(Math.min(3,Math.floor(p*4)))},80);
- await new Promise(r=>{const w=setInterval(()=>{if(stopRequested||performance.now()-started>=duration){clearInterval(w);r()}},80)});clearInterval(tick);$("stopBtn").disabled=true;$("recordBar").style.width="100%";renderOverlay(3);rec.stop();await done;mic.disconnect();micGain.disconnect();stopTrack();
+ rec.start(250);startTrack(8,0);setStatus("録っています。");
+ const started=performance.now(),duration=beat*32*1000;
+ const tick=setInterval(()=>{const p=Math.min(1,(performance.now()-started)/duration);$("recordBar").style.width=(p*100)+"%";renderOverlay(Math.min(7,Math.floor(p*8)))},80);
+ await new Promise(r=>{const w=setInterval(()=>{if(stopRequested||performance.now()-started>=duration){clearInterval(w);r()}},80)});clearInterval(tick);$("stopBtn").disabled=true;$("recordBar").style.width="100%";renderOverlay(7);rec.stop();await done;mic.disconnect();micGain.disconnect();stopTrack();
  recordedBlob=new Blob(chunks,{type:mime||"video/webm"});
  if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(recordedBlob);
  $("preview").src=recordedUrl;$("previewWrap").classList.remove("hidden");$("consent").checked=false;
@@ -270,7 +271,7 @@ async function loadTakes(){
   if(!r.ok)throw new Error(r.status);
   const rows=await r.json();
   takes=rows.map(x=>({...x,video_url:cfg.supabaseUrl+"/storage/v1/object/public/lyric-takes/"+x.video_path}));
-  $("chainNote").textContent=takes.length?"みんなのテイクが順番につながっています。":"まだ投稿がありません。最初の4小節をどうぞ。";
+  $("chainNote").textContent=takes.length?"みんなのテイクが順番につながっています。":"まだ投稿がありません。最初の8小節をどうぞ。";
   renderTakes();
  }catch(e){$("chainNote").textContent="投稿を読み込めませんでした。時間をおいて読み直してください。"}
 }
@@ -294,7 +295,7 @@ $("playAllBtn").onclick=()=>{
  p.onended=playNext;playNext();p.scrollIntoView({behavior:"smooth",block:"center"});
 };
 loadDraft();
-fields.forEach(ta=>{if(/^\s*(名前|ニックネーム|メインテーマ|テーマ|トラック|切り口)\s*[:：]/.test(ta.value)){ta.value="";ta.dispatchEvent(new Event("input"))}});
+{const cleaned=fields[0].value.split("\n").filter(l=>!/^\s*(名前|ニックネーム|メインテーマ|テーマ|トラック|切り口)\s*[:：]/.test(l)).join("\n");if(cleaned!==fields[0].value){fields[0].value=cleaned;fields[0].dispatchEvent(new Event("input"))}}
 renderTrack();renderOverlay();loadTakes();
 </script>
 </body>
