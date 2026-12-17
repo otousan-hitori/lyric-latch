@@ -4,85 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>リリックラッチ</title>
-<meta name="description" content="アプリが選んだトラックに、8小節のオリジナル歌詞を歌ってつなげる。">
+<meta name="description" content="アプリが選んだトラックに、4小節のオリジナル歌詞を歌ってつなげる。">
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Spray+Paint&family=Yuji+Boku&family=Kaisei+Decol:wght@700&display=swap");
-:root{--red:#d8232a;--ink:#111;--paper:#f7f4ec;--muted:#5c574d;--line:#111;--thin:#c9c2b2}
-*{box-sizing:border-box}
-body{margin:0;background:#e8e2d4;color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;line-height:1.7}
-main{max-width:920px;margin:0 auto;background:var(--paper);box-shadow:0 0 40px rgba(0,0,0,.18);padding:0 0 60px}
-/* masthead */
-header{background:var(--red);color:#fff;text-align:center;padding:34px 16px 22px;position:relative}
-header .issue{display:flex;justify-content:space-between;max-width:820px;margin:0 auto 10px;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
-h1{margin:0;font-family:"Yuji Boku","Kaisei Decol",serif;font-size:clamp(48px,12vw,100px);letter-spacing:.02em;line-height:1.1;font-weight:400;transform:rotate(-1.5deg);text-shadow:3px 3px 0 #7a0d12,6px 6px 0 rgba(0,0,0,.35)}
-header .en{font-family:"Rubik Spray Paint","Permanent Marker",cursive;letter-spacing:.3em;transform:rotate(-1deg);font-size:clamp(11px,2.6vw,15px);margin-top:8px;text-indent:.55em}
-.coverlines{max-width:820px;margin:18px auto 0;border-top:1px solid rgba(255,255,255,.65);padding-top:14px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap;font-size:15px}
-.coverlines b{font-size:21px;font-family:"Kaisei Decol",serif}
-.theme{display:inline-block;margin-top:14px;border:1px solid #fff;padding:3px 16px;font-size:14px;letter-spacing:.12em}
-/* articles */
-section{max-width:820px;margin:0 auto;padding:34px 22px 8px}
-.kicker{font-family:"Permanent Marker",cursive;font-size:15px;letter-spacing:.14em;transform:rotate(-1deg);display:inline-block;text-transform:uppercase;color:var(--red);font-weight:700;margin:0}
-h2{margin:4px 0 6px;font-family:"Yuji Boku","Kaisei Decol",serif;font-size:clamp(30px,6vw,44px);line-height:1.25;font-weight:400;border-bottom:3px solid var(--ink);padding-bottom:10px}
-h2 .no{color:var(--red)}
-.lede{font-size:17px;margin:14px 0}
-.lede::first-letter{font-size:44px;line-height:1;float:left;padding:4px 8px 0 0;font-weight:900;color:var(--red)}
-.muted{color:var(--muted);font-size:14px}
-.track{font-family:"Kaisei Decol",serif;font-size:clamp(28px,6vw,42px);font-weight:700;line-height:1.3;margin-top:16px}
-.meta{font-family:Helvetica,Arial,sans-serif;letter-spacing:.18em;font-size:12px;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--thin);border-bottom:1px solid var(--thin);padding:6px 0;margin:10px 0 16px}
-label{font-weight:700;display:block;margin:18px 0 2px;font-size:15px}
-.count{float:right;color:var(--muted);font-size:12px;font-weight:400;font-family:Helvetica,Arial,sans-serif}
-input[type=text],textarea{width:100%;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:10px 2px;font:inherit;font-size:18px;background:transparent}
-textarea{min-height:52px;resize:vertical}
-input:focus,textarea:focus{outline:none;border-bottom-color:var(--red);background:#fff}
-button{border:2px solid var(--ink);border-radius:0;padding:11px 22px;font:inherit;font-weight:800;background:var(--ink);color:#fff;cursor:pointer;margin:8px 6px 8px 0;letter-spacing:.06em}
-button:hover{background:var(--red);border-color:var(--red)}
-button.secondary{background:transparent;color:var(--ink)}
-button.secondary:hover{color:#fff}
-button.red{background:var(--red);border-color:var(--red)}
-button:disabled{opacity:.35;cursor:not-allowed}
-.row{display:flex;flex-wrap:wrap;align-items:center}
-.status{min-height:26px;font-weight:700;margin-top:12px}.warn{color:var(--red)}.ok{color:#2e6b34}
-.stage{position:relative;background:#000;overflow:hidden;aspect-ratio:3/4;max-height:74vh;margin:16px auto 0;width:min(100%,540px);border:6px solid #fff;outline:1px solid var(--thin);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-video.cam{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
-.caption{max-width:540px;margin:8px auto 0;font-size:13px;color:var(--muted);border-bottom:1px solid var(--thin);padding-bottom:8px}
-.caption b{color:var(--ink)}
-.lyricsOverlay{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,rgba(0,0,0,.85) 30%);color:#fff;padding:34px 16px 14px;max-height:62%;overflow:auto}
-.lyricsOverlay div{padding:3px 6px;white-space:pre-wrap;word-break:break-word;font-size:17px}
-.lyricsOverlay div.active{background:var(--red);font-weight:900;font-family:"Kaisei Decol",serif}
-.lyricsOverlay b{font-family:Helvetica,Arial,sans-serif;margin-right:9px;color:#ffb3b5}
-.bigCam{position:absolute;inset:0;margin:auto;width:min(78%,320px);height:72px;font-size:20px;background:var(--red);border-color:var(--red)}
-.hidden{display:none!important}
-.progress{height:4px;background:var(--thin);margin:18px auto 0;max-width:540px}
-.bar{height:100%;width:0;background:var(--red);transition:width .1s linear}
-video.take{width:100%;background:#000;display:block}
-.takeCard{margin:34px 0;border-top:3px solid var(--ink);padding-top:14px}
-.takeCard .byline{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
-.takeCard strong{font-size:24px}
-.lyricText{white-space:pre-wrap;font-size:18px;margin:12px 0;border-left:4px solid var(--red);padding:4px 0 4px 16px}
-.small{font-size:13px;padding:6px 14px}
-.check{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--ink);padding:14px;margin:16px 0;background:#fff;font-weight:400}
-.check input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--red)}
-.cols{column-count:2;column-gap:34px;font-size:15px}
-@media(max-width:640px){.cols{column-count:1}}
-footer{max-width:820px;margin:44px auto 0;padding:18px 22px 0;border-top:3px double var(--ink);text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
-a{color:var(--red)}
+:root{--bg:#f4efe4;--card:#fffaf0;--ink:#2c2418;--muted:#756a58;--camel:#b98a4b;--camel2:#8f6530;--line:#ded2ba;--red:#b3402e;--green:#4d7a52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.55}
+main{max-width:880px;margin:0 auto;padding:18px 14px 56px}header{text-align:center;padding:18px 0 8px}h1{margin:0;font-size:clamp(32px,8vw,54px);letter-spacing:.04em}.sub{color:var(--muted);margin:6px 0}.theme{display:inline-block;background:#eadfc7;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:700}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 3px 14px rgba(80,60,25,.07)}h2{margin:0 0 12px;font-size:21px}label{font-weight:700;display:block;margin:12px 0 5px}input[type=text],textarea{width:100%;border:1px solid #cbbd9d;border-radius:12px;padding:12px;font:inherit;background:#fff}textarea{min-height:58px;resize:vertical}.count{float:right;color:var(--muted);font-size:12px;font-weight:400}
+button{border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;background:var(--camel);color:#fff;cursor:pointer;margin:5px 4px 5px 0}button.secondary{background:#fff;color:var(--camel2);border:2px solid var(--camel)}button.red{background:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.muted{color:var(--muted);font-size:14px}.status{min-height:24px;font-weight:700;margin-top:10px}.warn{color:var(--red)}.ok{color:var(--green)}
+.track{font-size:24px;font-weight:900}.meta{color:var(--muted)}
+.stage{position:relative;background:#17130e;border-radius:16px;overflow:hidden;aspect-ratio:3/4;max-height:72vh;margin:auto;width:min(100%,540px)}video.cam{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.lyricsOverlay{position:absolute;inset:auto 10px 10px 10px;background:rgba(20,15,8,.78);color:#fff;border-radius:14px;padding:10px 12px;max-height:58%;overflow:auto}.lyricsOverlay div{padding:3px 6px;border-radius:8px;white-space:pre-wrap;word-break:break-word}.lyricsOverlay div.active{background:rgba(185,138,75,.9);font-weight:900}.lyricsOverlay b{color:#f0cf96;margin-right:7px}
+.bigCam{position:absolute;inset:0;margin:auto;width:min(78%,320px);height:76px;font-size:21px;box-shadow:0 8px 30px rgba(0,0,0,.35)}.hidden{display:none!important}.progress{height:10px;background:#e5dac2;border-radius:99px;overflow:hidden;margin-top:12px}.bar{height:100%;width:0;background:var(--red);transition:width .1s linear}
+video.take{width:100%;border-radius:14px;background:#000}.takeCard{border-top:1px solid var(--line);padding:16px 0}.takeCard:first-child{border-top:0}.lyricText{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.small{font-size:13px}.check{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.check input{width:22px;height:22px;flex:none;margin-top:2px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}a{color:var(--camel2)}
 </style>
 </head>
 <body>
 <main>
 <header>
-<div class="issue"><span>Vol. 1</span><span>Four Bars, One Song</span><span>2026</span></div>
 <h1>リリックラッチ</h1>
-<div class="en">LYRIC LATCH</div>
-<div class="coverlines"><span><b>8小節</b>だけ歌う</span><span>トラックは<b>アプリが選ぶ</b></span><span>みんなの声が<b>一曲になる</b></span></div>
-<span class="theme">今号のテーマ　コンヴィヴィアリティ（自立共生）</span>
+<p class="sub">4小節歌って、みんなの曲につなげよう。</p>
+<span class="theme">テーマ：コンヴィヴィアリティ（自立共生）</span>
 </header>
 
 <section>
-<p class="kicker">The Track</p><h2><span class="no">1.</span> 今日のトラック</h2>
+<h2>1. トラック</h2>
 <div class="track" id="trackName"></div>
 <div class="meta" id="trackMeta"></div>
-<p class="lede">トラックはアプリが選びます。音はブラウザの中で作るオリジナルで、サンプル音源は使っていません。引いた一曲に、そのまま乗ってください。</p>
+<p class="muted">トラックはアプリが選びます。音はブラウザの中で作るオリジナルで、サンプル音源は使っていません。</p>
 <div class="row">
 <button id="listenBtn">トラックを聴く</button>
 <button id="redrawBtn" class="secondary">別のトラックを引く</button>
@@ -90,38 +39,38 @@ a{color:var(--red)}
 </section>
 
 <section>
-<p class="kicker">The Words</p><h2><span class="no">2.</span> 八小節の歌詞</h2>
+<h2>2. 歌詞</h2>
 <label for="nickname">ニックネーム</label>
 <input id="nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="例：ダイダイ">
 <div id="lyricFields"></div>
 <p class="muted">歌詞はこの端末に自動保存されます。</p>
-<div class="row"><button id="clearDraftBtn" class="secondary">下書きを消す</button><button id="copyLyricsBtn" class="secondary">歌詞をコピー</button><button id="saveLyricsBtn" class="secondary">歌詞を保存</button><button id="loadLyricsBtn" class="secondary">歌詞を読み込む</button><input id="loadLyricsFile" type="file" accept=".txt,text/plain" class="hidden"></div>
+<div class="row"><button id="clearDraftBtn" class="secondary">下書きを消す</button><button id="copyLyricsBtn" class="secondary">歌詞をコピー</button></div>
 </section>
 
 <section>
-<p class="kicker">The Performance</p><h2><span class="no">3.</span> カメラの前で歌う</h2>
+<h2>3. カメラで歌う</h2>
 <div class="stage">
 <video id="cam" class="cam" autoplay muted playsinline></video>
 <button id="cameraBtn" class="bigCam">カメラをオンにする</button>
 <div id="overlay" class="lyricsOverlay"></div>
 </div>
-<p class="caption"><b>撮影中。</b>歌詞は最後まで画面に残ります。カウントインのあと、8小節だけ録ります。</p><div class="progress"><div id="recordBar" class="bar"></div></div>
+<div class="progress"><div id="recordBar" class="bar"></div></div>
 <div class="row">
 <button id="switchBtn" class="secondary" disabled>カメラ切替</button>
-<button id="recordBtn" class="red">8小節を録る</button><button id="stopBtn" class="secondary" disabled>撮影を止める</button>
+<button id="recordBtn" class="red">4小節を録る</button>
 </div>
-
+<p class="muted">カウントインのあと、4小節だけ録ります。カメラ画面には歌詞4行すべてが最後まで表示されます。</p>
 <div id="previewWrap" class="hidden">
 <h3>録れたテイク</h3>
 <video id="preview" class="take" controls playsinline></video>
 <label class="check"><input id="consent" type="checkbox"><span>これは自分の歌詞・映像です。リリックラッチで公開され、他の人のテイクとつながって再生されることに同意します。他の人の権利を侵害する内容は含みません。</span></label>
-<button id="postBtn">このテイクを投稿する</button><button id="deleteTakeBtn" class="secondary">記録を消す</button>
+<button id="postBtn">このテイクを投稿する</button>
 </div>
 <div id="status" class="status" role="status"></div>
 </section>
 
 <section>
-<p class="kicker">The Song So Far</p><h2>つながった曲</h2>
+<h2>つながった曲</h2>
 <p class="muted" id="chainNote">投稿を読み込んでいます。</p>
 <div class="row"><button id="playAllBtn">最初から通して再生</button><button id="reloadBtn" class="secondary">投稿を読み直す</button></div>
 <video id="chainPlayer" class="take hidden" controls playsinline></video>
@@ -129,11 +78,11 @@ a{color:var(--red)}
 </section>
 
 <section>
-<p class="kicker">Notes</p><h2>投稿について</h2>
+<h2>投稿について</h2>
 <p>ニックネームだけで参加できます。住所・本名・メールアドレスは集めません。投稿は公開されます。問題のある投稿は、各投稿の「通報」から知らせてください。運営が確認し、必要に応じて非表示・削除します。</p>
 <p class="muted">未成年者は保護者の同意を得て参加してください。個人が特定される映像や、他の人の権利を侵害する歌詞・映像は投稿しないでください。</p>
 </section>
-<footer>Lyric Latch — Four bars from everyone</footer>
+<footer>リリックラッチ</footer>
 </main>
 <script src="config.js"></script>
 <script>
@@ -150,22 +99,21 @@ const tracks=[
 ];
 let track=tracks[Math.floor(Math.random()*tracks.length)];
 let audioCtx=null,master=null,recordDest=null,playing=false,playTimer=null,nextStep=0,nextTime=0,playEndsAt=0;
-let camStream=null,facing="user",recordedBlob=null,recordedUrl="",takes=[],chainIndex=0,recording=false,stopRequested=false;
+let camStream=null,facing="user",recordedBlob=null,recordedUrl="",takes=[],chainIndex=0,recording=false;
 const fields=[];
-{
- const label=document.createElement("label");label.textContent="8小節ぶんの歌詞";
- const count=document.createElement("span");count.className="count";count.textContent="0/640";label.appendChild(count);
- const ta=document.createElement("textarea");ta.maxLength=640;ta.rows=8;ta.placeholder="8小節ぶんをまとめて書く（改行しても大丈夫です）";
- ta.addEventListener("input",()=>{count.textContent=ta.value.length+"/640";saveDraft();renderOverlay();});
+for(let i=0;i<4;i++){
+ const label=document.createElement("label");label.textContent=(i+1)+"行目";
+ const count=document.createElement("span");count.className="count";count.textContent="0/160";label.appendChild(count);
+ const ta=document.createElement("textarea");ta.maxLength=160;ta.placeholder="歌詞を書く";ta.dataset.count="";
+ ta.addEventListener("input",()=>{count.textContent=ta.value.length+"/160";saveDraft();renderOverlay();});
  $("lyricFields").append(label,ta);fields.push(ta);
 }
-function lyricText(){return fields[0].value.trim()}
-function lyrics(){const t=lyricText();const parts=[];let rest=t;while(rest.length>160&&parts.length<3){let cut=rest.lastIndexOf("\n",160);if(cut<40)cut=160;parts.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim()}parts.push(rest);while(parts.length<4)parts.push("（続き）");return parts.slice(0,4)}
+function lyrics(){return fields.map(f=>f.value.trim())}
 function saveDraft(){try{localStorage.setItem("lyric-latch-draft",JSON.stringify({nickname:$("nickname").value,lyrics:fields.map(f=>f.value),trackId:track.id}))}catch(e){}}
-function loadDraft(){try{const d=JSON.parse(localStorage.getItem("lyric-latch-draft")||"null");if(!d)return;$("nickname").value=d.nickname||"";fields[0].value=(d.lyrics||[]).filter(v=>v&&v!=="（続き）").join("\n");fields[0].dispatchEvent(new Event("input"));const t=tracks.find(x=>x.id===d.trackId);if(t)track=t;}catch(e){}}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem("lyric-latch-draft")||"null");if(!d)return;$("nickname").value=d.nickname||"";(d.lyrics||[]).forEach((v,i)=>{if(fields[i]){fields[i].value=v;fields[i].dispatchEvent(new Event("input"))}});const t=tracks.find(x=>x.id===d.trackId);if(t)track=t;}catch(e){}}
 $("nickname").addEventListener("input",saveDraft);
-function renderTrack(){$("trackName").textContent=track.genre+"「"+track.name+"」";$("trackMeta").textContent="BPM "+track.bpm+" / "+track.key+" / 8小節";saveDraft()}
-function renderOverlay(active=-1){const lines=lyricText().split("\n");$("overlay").innerHTML=lines.map((v,i)=>"<div class='"+(active>=0&&i===Math.floor(active/8*lines.length)?"active":"")+"'>"+escapeHtml(v)+"</div>").join("")}
+function renderTrack(){$("trackName").textContent=track.genre+"「"+track.name+"」";$("trackMeta").textContent="BPM "+track.bpm+" / "+track.key+" / 4小節";saveDraft()}
+function renderOverlay(active=-1){$("overlay").innerHTML=lyrics().map((v,i)=>"<div class='"+(i===active?"active":"")+"'><b>"+(i+1)+"</b>"+escapeHtml(v||"（歌詞）")+"</div>").join("")}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function setStatus(msg,cls=""){$("status").textContent=msg;$("status").className="status "+cls}
 function ensureAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=.8;const comp=audioCtx.createDynamicsCompressor();master.connect(comp);comp.connect(audioCtx.destination);recordDest=audioCtx.createMediaStreamDestination();master.connect(recordDest);}if(audioCtx.state==="suspended")audioCtx.resume();}
@@ -192,17 +140,12 @@ function startTrack(bars=4,delay=.08){
 function stopTrack(){playing=false;if(playTimer)clearInterval(playTimer);playTimer=null;$("listenBtn").textContent="トラックを聴く"}
 $("listenBtn").onclick=()=>playing?stopTrack():startTrack(4);
 $("redrawBtn").onclick=()=>{let n;do{n=tracks[Math.floor(Math.random()*tracks.length)]}while(n===track);track=n;renderTrack();if(playing)startTrack(4)};
-$("saveLyricsBtn").onclick=()=>{const text=lyricText();if(!text.trim()){setStatus("歌詞を書いてください。","warn");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download="リリックラッチ歌詞.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);setStatus("歌詞を保存しました。","ok")};
-$("loadLyricsBtn").onclick=()=>$("loadLyricsFile").click();
-$("loadLyricsFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).replace(/\r\n/g,"\n").split("\n").filter(l=>!/^\s*(名前|ニックネーム|メインテーマ|テーマ|トラック|切り口)\s*[:：]/.test(l));fields[0].value=lines.join("\n").slice(0,640);fields[0].dispatchEvent(new Event("input"));saveDraft();renderOverlay();setStatus("歌詞を読み込みました。","ok");e.target.value=""};
 $("clearDraftBtn").onclick=()=>{fields.forEach(f=>{f.value="";f.dispatchEvent(new Event("input"))});localStorage.removeItem("lyric-latch-draft");saveDraft();setStatus("下書きを消しました。")};
-$("copyLyricsBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lyricText());setStatus("歌詞をコピーしました。","ok")}catch(e){setStatus("コピーできませんでした。","warn")}};
+$("copyLyricsBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lyrics().join("\n"));setStatus("歌詞をコピーしました。","ok")}catch(e){setStatus("コピーできませんでした。","warn")}};
 async function startCamera(){
  try{
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:960}},audio:{echoCancellation:true,noiseSuppression:true}})}
-  catch(e1){try{camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}
-  catch(e2){camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});setStatus("マイクが使えないため映像のみで起動しました。","warn")}}
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:960}},audio:{echoCancellation:true,noiseSuppression:true}});
   $("cam").srcObject=camStream;$("cameraBtn").textContent="カメラをオフにする";$("cameraBtn").classList.add("hidden");$("switchBtn").disabled=false;setStatus("カメラが起動しました。","ok");return true;
  }catch(e){
   if(e.name==="NotAllowedError"||e.name==="SecurityError")setStatus("カメラ・マイクの許可がありません。ブラウザの設定で許可して、もう一度押してください。再読み込みしなくても大丈夫です。","warn");
@@ -216,9 +159,9 @@ $("switchBtn").onclick=async()=>{facing=facing==="user"?"environment":"user";awa
 function pickMime(){const list=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"];return list.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||""}
 $("recordBtn").onclick=async()=>{
  if(recording)return;
- if(!lyricText()){setStatus("歌詞を書いてください。","warn");return}
+ if(lyrics().some(v=>!v)){setStatus("歌詞4行を書いてください。","warn");return}
  if(!camStream&&!(await startCamera()))return;
- ensureAudio();recording=true;stopRequested=false;$("recordBtn").disabled=true;$("stopBtn").disabled=false;$("previewWrap").classList.add("hidden");recordedBlob=null;
+ ensureAudio();recording=true;$("recordBtn").disabled=true;$("previewWrap").classList.add("hidden");recordedBlob=null;
  const beat=60/track.bpm;
  setStatus("カウントイン…");
  for(let i=0;i<4;i++){tone(880,audioCtx.currentTime+i*beat,.09,"sine",.12);renderOverlay(-1)}
@@ -228,14 +171,14 @@ $("recordBtn").onclick=async()=>{
  const mime=pickMime();const rec=new MediaRecorder(mixed,mime?{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:undefined);
  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  const done=new Promise(r=>rec.onstop=r);
- rec.start(250);startTrack(8,0);setStatus("録っています。");
- const started=performance.now(),duration=beat*32*1000;
- const tick=setInterval(()=>{const p=Math.min(1,(performance.now()-started)/duration);$("recordBar").style.width=(p*100)+"%";renderOverlay(Math.min(7,Math.floor(p*8)))},80);
- await new Promise(r=>{const w=setInterval(()=>{if(stopRequested||performance.now()-started>=duration){clearInterval(w);r()}},80)});clearInterval(tick);$("stopBtn").disabled=true;$("recordBar").style.width="100%";renderOverlay(7);rec.stop();await done;mic.disconnect();micGain.disconnect();stopTrack();
+ rec.start(250);startTrack(4,0);setStatus("録っています。");
+ const started=performance.now(),duration=beat*16*1000;
+ const tick=setInterval(()=>{const p=Math.min(1,(performance.now()-started)/duration);$("recordBar").style.width=(p*100)+"%";renderOverlay(Math.min(3,Math.floor(p*4)))},80);
+ await new Promise(r=>setTimeout(r,duration));clearInterval(tick);$("recordBar").style.width="100%";renderOverlay(3);rec.stop();await done;mic.disconnect();micGain.disconnect();stopTrack();
  recordedBlob=new Blob(chunks,{type:mime||"video/webm"});
  if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(recordedBlob);
  $("preview").src=recordedUrl;$("previewWrap").classList.remove("hidden");$("consent").checked=false;
- setStatus(stopRequested?"途中で止めました。内容を確認して投稿してください。":"録れました。内容を確認して投稿してください。","ok");recording=false;$("recordBtn").disabled=false;
+ setStatus("録れました。内容を確認して投稿してください。","ok");recording=false;$("recordBtn").disabled=false;
 };
 function extFor(type){return type.includes("mp4")?"mp4":"webm"}
 async function postTake(){
@@ -261,8 +204,6 @@ async function postTake(){
   setStatus("投稿しました。つながった曲に追加されました。","ok");await loadTakes();
  }catch(e){setStatus(e.message,"warn")}finally{$("postBtn").disabled=false}
 }
-$("stopBtn").onclick=()=>{if(recording)stopRequested=true};
-$("deleteTakeBtn").onclick=()=>{recordedBlob=null;if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl="";$("preview").removeAttribute("src");$("preview").load();$("previewWrap").classList.add("hidden");$("consent").checked=false;$("recordBar").style.width="0";setStatus("記録を消しました。","ok")};
 $("postBtn").onclick=postTake;
 async function loadTakes(){
  if(!backendReady){$("chainNote").textContent="共有サーバー未設定のため、この端末で録ったテイクだけ表示します。";renderTakes();return}
@@ -271,7 +212,7 @@ async function loadTakes(){
   if(!r.ok)throw new Error(r.status);
   const rows=await r.json();
   takes=rows.map(x=>({...x,video_url:cfg.supabaseUrl+"/storage/v1/object/public/lyric-takes/"+x.video_path}));
-  $("chainNote").textContent=takes.length?"みんなのテイクが順番につながっています。":"まだ投稿がありません。最初の8小節をどうぞ。";
+  $("chainNote").textContent=takes.length?"みんなのテイクが順番につながっています。":"まだ投稿がありません。最初の4小節をどうぞ。";
   renderTakes();
  }catch(e){$("chainNote").textContent="投稿を読み込めませんでした。時間をおいて読み直してください。"}
 }
@@ -294,9 +235,7 @@ $("playAllBtn").onclick=()=>{
  const playNext=()=>{if(chainIndex>=takes.length){setStatus("つながった曲を最後まで再生しました。","ok");return}p.src=takes[chainIndex].video_url;p.play();setStatus((chainIndex+1)+"人目を再生中："+takes[chainIndex].nickname);chainIndex++};
  p.onended=playNext;playNext();p.scrollIntoView({behavior:"smooth",block:"center"});
 };
-loadDraft();
-{const cleaned=fields[0].value.split("\n").filter(l=>!/^\s*(名前|ニックネーム|メインテーマ|テーマ|トラック|切り口)\s*[:：]/.test(l)).join("\n");if(cleaned!==fields[0].value){fields[0].value=cleaned;fields[0].dispatchEvent(new Event("input"))}}
-renderTrack();renderOverlay();loadTakes();
+loadDraft();renderTrack();renderOverlay();loadTakes();
 </script>
 </body>
 </html>
