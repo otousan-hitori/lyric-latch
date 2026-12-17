@@ -6,6 +6,7 @@
 <title>リリックラッチ</title>
 <meta name="description" content="アプリが選んだトラックに、4小節のオリジナル歌詞を歌ってつなげる。">
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Spray+Paint&family=Yuji+Boku&family=Kaisei+Decol:wght@700&display=swap");
 :root{--red:#d8232a;--ink:#111;--paper:#f7f4ec;--muted:#5c574d;--line:#111;--thin:#c9c2b2}
 *{box-sizing:border-box}
 body{margin:0;background:#e8e2d4;color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;line-height:1.7}
@@ -13,20 +14,20 @@ main{max-width:920px;margin:0 auto;background:var(--paper);box-shadow:0 0 40px r
 /* masthead */
 header{background:var(--red);color:#fff;text-align:center;padding:34px 16px 22px;position:relative}
 header .issue{display:flex;justify-content:space-between;max-width:820px;margin:0 auto 10px;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
-h1{margin:0;font-size:clamp(44px,11vw,92px);letter-spacing:.06em;line-height:1.05;font-weight:900}
-header .en{font-family:Helvetica,Arial,sans-serif;letter-spacing:.55em;font-size:clamp(11px,2.6vw,15px);margin-top:8px;text-indent:.55em}
+h1{margin:0;font-family:"Yuji Boku","Kaisei Decol",serif;font-size:clamp(48px,12vw,100px);letter-spacing:.02em;line-height:1.1;font-weight:400;transform:rotate(-1.5deg);text-shadow:3px 3px 0 #7a0d12,6px 6px 0 rgba(0,0,0,.35)}
+header .en{font-family:"Rubik Spray Paint","Permanent Marker",cursive;letter-spacing:.3em;transform:rotate(-1deg);font-size:clamp(11px,2.6vw,15px);margin-top:8px;text-indent:.55em}
 .coverlines{max-width:820px;margin:18px auto 0;border-top:1px solid rgba(255,255,255,.65);padding-top:14px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap;font-size:15px}
-.coverlines b{font-size:19px}
+.coverlines b{font-size:21px;font-family:"Kaisei Decol",serif}
 .theme{display:inline-block;margin-top:14px;border:1px solid #fff;padding:3px 16px;font-size:14px;letter-spacing:.12em}
 /* articles */
 section{max-width:820px;margin:0 auto;padding:34px 22px 8px}
-.kicker{font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--red);font-weight:700;margin:0}
-h2{margin:4px 0 6px;font-size:clamp(26px,5.4vw,38px);line-height:1.25;font-weight:900;border-bottom:3px solid var(--ink);padding-bottom:10px}
+.kicker{font-family:"Permanent Marker",cursive;font-size:15px;letter-spacing:.14em;transform:rotate(-1deg);display:inline-block;text-transform:uppercase;color:var(--red);font-weight:700;margin:0}
+h2{margin:4px 0 6px;font-family:"Yuji Boku","Kaisei Decol",serif;font-size:clamp(30px,6vw,44px);line-height:1.25;font-weight:400;border-bottom:3px solid var(--ink);padding-bottom:10px}
 h2 .no{color:var(--red)}
 .lede{font-size:17px;margin:14px 0}
 .lede::first-letter{font-size:44px;line-height:1;float:left;padding:4px 8px 0 0;font-weight:900;color:var(--red)}
 .muted{color:var(--muted);font-size:14px}
-.track{font-size:clamp(26px,6vw,40px);font-weight:900;line-height:1.3;margin-top:16px}
+.track{font-family:"Kaisei Decol",serif;font-size:clamp(28px,6vw,42px);font-weight:700;line-height:1.3;margin-top:16px}
 .meta{font-family:Helvetica,Arial,sans-serif;letter-spacing:.18em;font-size:12px;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--thin);border-bottom:1px solid var(--thin);padding:6px 0;margin:10px 0 16px}
 label{font-weight:700;display:block;margin:18px 0 2px;font-size:15px}
 .count{float:right;color:var(--muted);font-size:12px;font-weight:400;font-family:Helvetica,Arial,sans-serif}
@@ -47,7 +48,7 @@ video.cam{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX
 .caption b{color:var(--ink)}
 .lyricsOverlay{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,rgba(0,0,0,.85) 30%);color:#fff;padding:34px 16px 14px;max-height:62%;overflow:auto}
 .lyricsOverlay div{padding:3px 6px;white-space:pre-wrap;word-break:break-word;font-size:17px}
-.lyricsOverlay div.active{background:var(--red);font-weight:900}
+.lyricsOverlay div.active{background:var(--red);font-weight:900;font-family:"Kaisei Decol",serif}
 .lyricsOverlay b{font-family:Helvetica,Arial,sans-serif;margin-right:9px;color:#ffb3b5}
 .bigCam{position:absolute;inset:0;margin:auto;width:min(78%,320px);height:72px;font-size:20px;background:var(--red);border-color:var(--red)}
 .hidden{display:none!important}
