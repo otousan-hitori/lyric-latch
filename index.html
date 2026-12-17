@@ -95,7 +95,7 @@ a{color:var(--red)}
 <input id="nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="例：ダイダイ">
 <div id="lyricFields"></div>
 <p class="muted">歌詞はこの端末に自動保存されます。</p>
-<div class="row"><button id="clearDraftBtn" class="secondary">下書きを消す</button><button id="copyLyricsBtn" class="secondary">歌詞をコピー</button></div>
+<div class="row"><button id="clearDraftBtn" class="secondary">下書きを消す</button><button id="copyLyricsBtn" class="secondary">歌詞をコピー</button><button id="saveLyricsBtn" class="secondary">歌詞を保存</button></div>
 </section>
 
 <section>
@@ -191,6 +191,7 @@ function startTrack(bars=4,delay=.08){
 function stopTrack(){playing=false;if(playTimer)clearInterval(playTimer);playTimer=null;$("listenBtn").textContent="トラックを聴く"}
 $("listenBtn").onclick=()=>playing?stopTrack():startTrack(4);
 $("redrawBtn").onclick=()=>{let n;do{n=tracks[Math.floor(Math.random()*tracks.length)]}while(n===track);track=n;renderTrack();if(playing)startTrack(4)};
+$("saveLyricsBtn").onclick=()=>{const text=lyrics().join("\n");if(!text.trim()){setStatus("歌詞を書いてください。","warn");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download="リリックラッチ歌詞.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);setStatus("歌詞を保存しました。","ok")};
 $("clearDraftBtn").onclick=()=>{fields.forEach(f=>{f.value="";f.dispatchEvent(new Event("input"))});localStorage.removeItem("lyric-latch-draft");saveDraft();setStatus("下書きを消しました。")};
 $("copyLyricsBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lyrics().join("\n"));setStatus("歌詞をコピーしました。","ok")}catch(e){setStatus("コピーできませんでした。","warn")}};
 async function startCamera(){
