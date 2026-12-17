@@ -108,14 +108,14 @@ a{color:var(--red)}
 <p class="caption"><b>撮影中。</b>歌詞は最後まで画面に残ります。カウントインのあと、4小節だけ録ります。</p><div class="progress"><div id="recordBar" class="bar"></div></div>
 <div class="row">
 <button id="switchBtn" class="secondary" disabled>カメラ切替</button>
-<button id="recordBtn" class="red">4小節を録る</button>
+<button id="recordBtn" class="red">4小節を録る</button><button id="stopBtn" class="secondary" disabled>撮影を止める</button>
 </div>
 
 <div id="previewWrap" class="hidden">
 <h3>録れたテイク</h3>
 <video id="preview" class="take" controls playsinline></video>
 <label class="check"><input id="consent" type="checkbox"><span>これは自分の歌詞・映像です。リリックラッチで公開され、他の人のテイクとつながって再生されることに同意します。他の人の権利を侵害する内容は含みません。</span></label>
-<button id="postBtn">このテイクを投稿する</button>
+<button id="postBtn">このテイクを投稿する</button><button id="deleteTakeBtn" class="secondary">記録を消す</button>
 </div>
 <div id="status" class="status" role="status"></div>
 </section>
@@ -150,7 +150,7 @@ const tracks=[
 ];
 let track=tracks[Math.floor(Math.random()*tracks.length)];
 let audioCtx=null,master=null,recordDest=null,playing=false,playTimer=null,nextStep=0,nextTime=0,playEndsAt=0;
-let camStream=null,facing="user",recordedBlob=null,recordedUrl="",takes=[],chainIndex=0,recording=false;
+let camStream=null,facing="user",recordedBlob=null,recordedUrl="",takes=[],chainIndex=0,recording=false,stopRequested=false;
 const fields=[];
 for(let i=0;i<4;i++){
  const label=document.createElement("label");label.textContent=(i+1)+"行目";
@@ -164,7 +164,7 @@ function saveDraft(){try{localStorage.setItem("lyric-latch-draft",JSON.stringify
 function loadDraft(){try{const d=JSON.parse(localStorage.getItem("lyric-latch-draft")||"null");if(!d)return;$("nickname").value=d.nickname||"";(d.lyrics||[]).forEach((v,i)=>{if(fields[i]){fields[i].value=v;fields[i].dispatchEvent(new Event("input"))}});const t=tracks.find(x=>x.id===d.trackId);if(t)track=t;}catch(e){}}
 $("nickname").addEventListener("input",saveDraft);
 function renderTrack(){$("trackName").textContent=track.genre+"「"+track.name+"」";$("trackMeta").textContent="BPM "+track.bpm+" / "+track.key+" / 4小節";saveDraft()}
-function renderOverlay(active=-1){$("overlay").innerHTML=lyrics().map((v,i)=>"<div class='"+(i===active?"active":"")+"'><b>"+(i+1)+"</b>"+escapeHtml(v||"（歌詞）")+"</div>").join("")}
+function renderOverlay(active=-1){$("overlay").innerHTML=lyrics().map((v,i)=>"<div class='"+(i===active?"active":"")+"'>"+escapeHtml(v||"")+"</div>").join("")}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function setStatus(msg,cls=""){$("status").textContent=msg;$("status").className="status "+cls}
 function ensureAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=.8;const comp=audioCtx.createDynamicsCompressor();master.connect(comp);comp.connect(audioCtx.destination);recordDest=audioCtx.createMediaStreamDestination();master.connect(recordDest);}if(audioCtx.state==="suspended")audioCtx.resume();}
@@ -215,7 +215,7 @@ $("recordBtn").onclick=async()=>{
  if(recording)return;
  if(lyrics().some(v=>!v)){setStatus("歌詞4行を書いてください。","warn");return}
  if(!camStream&&!(await startCamera()))return;
- ensureAudio();recording=true;$("recordBtn").disabled=true;$("previewWrap").classList.add("hidden");recordedBlob=null;
+ ensureAudio();recording=true;stopRequested=false;$("recordBtn").disabled=true;$("stopBtn").disabled=false;$("previewWrap").classList.add("hidden");recordedBlob=null;
  const beat=60/track.bpm;
  setStatus("カウントイン…");
  for(let i=0;i<4;i++){tone(880,audioCtx.currentTime+i*beat,.09,"sine",.12);renderOverlay(-1)}
@@ -228,11 +228,11 @@ $("recordBtn").onclick=async()=>{
  rec.start(250);startTrack(4,0);setStatus("録っています。");
  const started=performance.now(),duration=beat*16*1000;
  const tick=setInterval(()=>{const p=Math.min(1,(performance.now()-started)/duration);$("recordBar").style.width=(p*100)+"%";renderOverlay(Math.min(3,Math.floor(p*4)))},80);
- await new Promise(r=>setTimeout(r,duration));clearInterval(tick);$("recordBar").style.width="100%";renderOverlay(3);rec.stop();await done;mic.disconnect();micGain.disconnect();stopTrack();
+ await new Promise(r=>{const w=setInterval(()=>{if(stopRequested||performance.now()-started>=duration){clearInterval(w);r()}},80)});clearInterval(tick);$("stopBtn").disabled=true;$("recordBar").style.width="100%";renderOverlay(3);rec.stop();await done;mic.disconnect();micGain.disconnect();stopTrack();
  recordedBlob=new Blob(chunks,{type:mime||"video/webm"});
  if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(recordedBlob);
  $("preview").src=recordedUrl;$("previewWrap").classList.remove("hidden");$("consent").checked=false;
- setStatus("録れました。内容を確認して投稿してください。","ok");recording=false;$("recordBtn").disabled=false;
+ setStatus(stopRequested?"途中で止めました。内容を確認して投稿してください。":"録れました。内容を確認して投稿してください。","ok");recording=false;$("recordBtn").disabled=false;
 };
 function extFor(type){return type.includes("mp4")?"mp4":"webm"}
 async function postTake(){
@@ -258,6 +258,8 @@ async function postTake(){
   setStatus("投稿しました。つながった曲に追加されました。","ok");await loadTakes();
  }catch(e){setStatus(e.message,"warn")}finally{$("postBtn").disabled=false}
 }
+$("stopBtn").onclick=()=>{if(recording)stopRequested=true};
+$("deleteTakeBtn").onclick=()=>{recordedBlob=null;if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl="";$("preview").removeAttribute("src");$("preview").load();$("previewWrap").classList.add("hidden");$("consent").checked=false;$("recordBar").style.width="0";setStatus("記録を消しました。","ok")};
 $("postBtn").onclick=postTake;
 async function loadTakes(){
  if(!backendReady){$("chainNote").textContent="共有サーバー未設定のため、この端末で録ったテイクだけ表示します。";renderTakes();return}
